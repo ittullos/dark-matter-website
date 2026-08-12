@@ -82,15 +82,15 @@ export default async function handler(
       items,
     });
 
-    res.status(200).json({
-      taxes: [
-        {
-          name: "VAT",
-          amount: result.costs.vat,
-          rate: 0,
-        },
-      ],
-    });
+    const taxes: SnipcartTaxItem[] = [];
+
+    if (result.costs.tax > 0)
+      taxes.push({ name: "Sales Tax", amount: result.costs.tax, rate: 0 });
+
+    if (result.costs.vat > 0)
+      taxes.push({ name: "VAT", amount: result.costs.vat, rate: 0 });
+
+    res.status(200).json({ taxes });
   } catch ({ error }) {
     console.log(error);
     res.status(200).json({
