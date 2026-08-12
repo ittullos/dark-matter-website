@@ -6,22 +6,22 @@
 
 ## 1. Domain & DNS
 
-- [ ] Confirm domain transfer is complete and unlocked at new registrar
-- [ ] In Netlify: **Domain settings → Add custom domain** and add your domain
-- [ ] Set DNS records at your registrar pointing to Netlify:
+- [x] Confirm domain transfer is complete and unlocked at new registrar
+- [x] In Netlify: **Domain settings → Add custom domain** and add your domain
+- [x] Set DNS records at your registrar pointing to Netlify:
   - `A` record for `@` → `75.2.60.5` (Netlify load balancer)
   - `CNAME` for `www` → your Netlify site subdomain (e.g. `yoursite.netlify.app`)
-- [ ] Enable **HTTPS / SSL** in Netlify (auto-provisioned via Let's Encrypt — wait for DNS propagation first)
-- [ ] Verify `www` redirects to apex domain (or vice versa) — set a primary domain in Netlify
+- [x] Enable **HTTPS / SSL** in Netlify (auto-provisioned via Let's Encrypt — wait for DNS propagation first)
+- [x] Verify `www` redirects to apex domain (or vice versa) — set a primary domain in Netlify
 
 ---
 
 ## 2. Environment Variables (Netlify)
 
-- [ ] In Netlify: **Site settings → Environment variables**, confirm these are set:
+- [x] In Netlify: **Site settings → Environment variables**, confirm these are set:
   - `PRINTFUL_API_KEY` — your Printful API key
   - `NEXT_PUBLIC_SNIPCART_API_KEY` — your **live** (not test) Snipcart public API key
-- [ ] Trigger a redeploy after setting env vars if they weren't already present during the last build
+- [x] Trigger a redeploy after setting env vars if they weren't already present during the last build
 
 ---
 
