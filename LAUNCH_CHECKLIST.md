@@ -67,6 +67,15 @@
 - [ ] Confirm **no Printful order is triggered** for a digital-only purchase
 - [ ] Test a mixed cart (merch + digital service) and confirm only the physical item goes to Printful
 
+### Limited-Run Merch (Self-shipped)
+
+- [ ] Add a limited-run item to cart → shipping shows the flat rate ("ships from Dark Matter")
+- [ ] Mixed cart (limited-run + Printful) → shipping = Printful rate + flat rate, and **only the Printful item** appears in the Printful order
+- [ ] A size marked `"available": false` shows "Sold Out" and can't be added
+- [ ] Snipcart's order email arrives for the self-shipped order; mark it shipped with a tracking number in the Snipcart dashboard and confirm the customer gets the shipping email
+
+> **Bug fixed 2026-11-16:** the old order webhook only sent items with purely numeric IDs to Printful, but real Printful variant IDs look like `67e4cb3ddf23b9`, so **no Printful order would ever have been created**. Items are now sorted by type (self-shipped `dm-…` IDs, digital services, everything else goes to Printful). Worth re-running the Printful test purchase above even if it seemed to pass before.
+
 ---
 
 ## 6. Webhook Security
@@ -114,15 +123,24 @@ The `/links` page (Linktree/Beacons replacement) is now backed by a git-based CM
 
 - [x] Content model + redesign shipped — `content/links.json`, `content/events.json`, `content/settings.json` (each an ordered list, drag-to-reorder in `/admin`), rendered via `src/pages/links.tsx`
 - [x] Admin UI added at `/admin` (Decap CMS, `public/admin/`)
-- [ ] In Netlify dashboard: **Site settings → Identity**, click **Enable Identity**
-- [ ] Set registration to **Invite only** (Identity → Registration)
-- [ ] Enable **Git Gateway** (Identity → Services → Git Gateway)
-- [ ] Invite both band members' emails (Identity → Invite users)
-- [ ] Smoke test: log into `yourdomain.com/admin`, edit one link, confirm a real commit lands on `main` and the rebuilt site reflects the change
+- ~~Enable Netlify Identity / Git Gateway, invite users~~ — **skip**: Netlify has deprecated Identity. Decap is being replaced by a database-backed admin (Neon Postgres + Google sign-in) after launch. Until then, content changes go through code.
 
 ---
 
-## 11. Analytics & Monitoring *(Nice to Have)*
+## 11. Limited-Run Merch Setup
+
+Self-shipped products live in `content/merch.json`; shipping/tax settings in `src/lib/store-config.ts`.
+
+- [ ] Product details for the local-printer run: name, description, price, sizes, which sizes are in stock, max per customer
+- [ ] Photos in `public/merch/` (square or 4:5, same background for all)
+- [ ] Confirm flat shipping rates (placeholder: $8 US / $25 international) or switch to US only
+- [ ] Sales tax: list the state(s) where you must collect, with rate, in `selfShippedSalesTax` (ask your accountant)
+- [ ] Snipcart dashboard → **Products**: after the first test order, set **stock** for each limited-run size so Snipcart blocks overselling automatically (confirm the inventory setting is available on your plan)
+- [ ] When a size sells out, set `"available": false` in `content/merch.json` so the site shows Sold Out
+
+---
+
+## 12. Analytics & Monitoring *(Nice to Have)*
 
 - [ ] Add Google Analytics or Plausible if desired
 - [ ] Set up Netlify email alerts for failed deploys

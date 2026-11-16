@@ -1,0 +1,20 @@
+{
+  "items": [
+    {
+      "slug": "example-limited-tee",
+      "name": "EXAMPLE Limited Run Tee",
+      "description": "Placeholder product. Replace with the real local-printer run, add photos to public/merch/, then set published to true.",
+      "badge": "Limited Run",
+      "price": 40,
+      "maxPerOrder": 2,
+      "images": ["/logo.png"],
+      "published": false,
+      "variants": [
+        { "sku": "s", "name": "S", "available": true },
+        { "sku": "m", "name": "M", "available": true },
+        { "sku": "l", "name": "L", "available": true },
+        { "sku": "xl", "name": "XL", "available": false }
+      ]
+    }
+  ]
+}

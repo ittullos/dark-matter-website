@@ -1,4 +1,5 @@
 import { printful } from "./printful-client";
+import { splitCartItems, toPrintfulItems } from "./cart-items";
 
 import type { SnipcartWebhookContent, PrintfulShippingItem } from "../types";
 
@@ -23,14 +24,11 @@ const createOrder = async ({
     email,
   };
 
-  const printfulItems: PrintfulShippingItem[] = items
-    .filter((item) => !isNaN(Number(item.id)))
-    .map(
-      (item): PrintfulShippingItem => ({
-        external_variant_id: item.id,
-        quantity: item.quantity,
-      })
-    );
+  // Only Printful items go to Printful. Self-shipped merch is packed by the
+  // band (Snipcart emails the order), and digital services ship nothing.
+  const printfulItems: PrintfulShippingItem[] = toPrintfulItems(
+    splitCartItems(items as any[]).printful
+  );
 
   if (printfulItems.length === 0) return null;
 

@@ -91,9 +91,54 @@ export interface ISyncProduct {
   synced: number;
 }
 
-export interface PrintfulProduct {
+/** @deprecated Use StoreProduct. Kept for the wishlist context typings. */
+export type PrintfulProduct = StoreProduct;
+
+/** Who physically ships an item. */
+export type Fulfillment = "printful" | "self";
+
+/** One purchasable option (usually a size). `id` is the Snipcart item id. */
+export interface StoreVariant {
   id: string;
   name: string;
+  price: number;
+  currency: string;
+  image?: string;
+  /** Snipcart's price/stock validation crawler URL for this variant. */
+  url: string;
+  available: boolean;
+}
+
+/** Product shape the merch grid renders, for both Printful and self-shipped items. */
+export interface StoreProduct {
+  id: string;
+  name: string;
+  description?: string;
+  badge?: string;
+  maxPerOrder?: number;
+  fulfillment: Fulfillment;
+  variants: StoreVariant[];
+}
+
+/** Entry in content/merch.json. */
+export interface SelfMerchItem {
+  slug: string;
+  name: string;
+  description?: string;
+  badge?: string;
+  price: number;
+  maxPerOrder?: number;
+  images: string[];
+  published: boolean;
+  variants: {
+    sku: string;
+    name: string;
+    available: boolean;
+    /** Overrides the product price for this variant (e.g. 2XL). */
+    price?: number;
+    /** Overrides the first product image for this variant (e.g. a color). */
+    image?: string;
+  }[];
 }
 
 export type PrintfulShippingItem = {

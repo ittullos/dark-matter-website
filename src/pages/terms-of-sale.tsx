@@ -1,6 +1,14 @@
 function TermsPage() {
   return (
     <div className="max-w-2xl mx-auto prose prose-blue">
+      <h2>How is my order shipped?</h2>
+      <p>
+        Limited-run merch is packed and shipped by us. Our other merch is
+        printed on demand and shipped by our print partner. If your order
+        includes both, it will arrive in separate packages with separate
+        tracking numbers. Shipping costs for both are shown at checkout.
+      </p>
+
       <h2>What&apos;s your return policy?</h2>
       <p>
         We don&apos;t offer returns and exchanges, but if there&apos;s something

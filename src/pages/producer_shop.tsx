@@ -1,33 +1,9 @@
 import React from "react";
 import Hero from "../components/Hero";
+import { producerServices } from "../data/producerServices";
 
 const ProducerShop = () => {
-  const products = [
-    {
-      id: "mentoring-1-hour",
-      name: "1 Hour Mentoring",
-      price: 60,
-      description: "One hour of personalized mentoring.",
-    },
-    {
-      id: "mentoring-3-hour",
-      name: "3 Hour Mentoring",
-      price: 150,
-      description: "Three hours of personalized mentoring.",
-    },
-    {
-      id: "mastering-service",
-      name: "Mastering Service",
-      price: 30,
-      description: "Professional mastering service for your track.",
-    },
-    {
-      id: "mix-and-master",
-      name: "Mix and Master",
-      price: 80,
-      description: "Professional mixing and mastering service for your track.",
-    },
-  ];
+  const products = producerServices;
 
   return (
     <div className="w-full">
@@ -62,7 +38,7 @@ const ProducerShop = () => {
                 data-item-price={product.price}
                 data-item-description={product.description}
                 data-item-url="/producer_shop" // URL of the page where the product is listed
-                data-item-custom="digital" // Custom identifier for digital products
+                data-item-shippable="false" // Digital service: no shipping, never sent to Printful
               >
                 Add to Cart
               </button>

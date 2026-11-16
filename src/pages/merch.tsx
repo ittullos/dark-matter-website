@@ -1,39 +1,18 @@
-import { useState, useEffect } from "react";
 import { GetStaticProps } from "next";
 import shuffle from "lodash.shuffle";
 
 import { printful } from "../lib/printful-client";
 import { formatVariantName } from "../lib/format-variant-name";
-import { PrintfulProduct } from "../types";
+import { getSelfProducts } from "../lib/self-merch";
+import type { StoreProduct } from "../types";
 
 import ProductGrid from "../components/ProductGrid";
 
 type MerchPageProps = {
-  products: PrintfulProduct[];
+  products: StoreProduct[];
 };
 
 const Merch: React.FC<MerchPageProps> = ({ products }) => {
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    setIsLoading(false); // Simulate loading completion
-  }, []);
-
-  if (isLoading) {
-    return (
-      <div className="max-w-6xl mx-auto px-6 py-12">
-        <h1 className="text-3xl font-bold mb-4">Merch</h1>
-        <p className="text-lg text-gray-400 mb-6">Loading merchandise...</p>
-        {/* Add a spinner or skeleton UI here */}
-        <div className="animate-pulse">
-          <div className="h-6 bg-gray-700 rounded mb-4"></div>
-          <div className="h-6 bg-gray-700 rounded mb-4"></div>
-          <div className="h-6 bg-gray-700 rounded mb-4"></div>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="max-w-6xl mx-auto px-6 py-12">
       <h1 className="text-3xl font-bold mb-4">Merch</h1>
@@ -45,7 +24,7 @@ const Merch: React.FC<MerchPageProps> = ({ products }) => {
       ) : (
         <div className="text-center py-12">
           <p className="text-gray-500 text-lg">
-            Products are currently being loaded. Please check back soon!
+            New merch is on the way. Please check back soon!
           </p>
         </div>
       )}
@@ -53,68 +32,65 @@ const Merch: React.FC<MerchPageProps> = ({ products }) => {
   );
 };
 
-export const getStaticProps: GetStaticProps = async () => {
-  // Check if API key exists
+const UNAVAILABLE_STATUSES = [
+  "discontinued",
+  "out_of_stock",
+  "temporary_out_of_stock",
+];
+
+const fetchPrintfulProducts = async (): Promise<StoreProduct[]> => {
   if (!process.env.PRINTFUL_API_KEY) {
-    console.warn("PRINTFUL_API_KEY not found, returning empty products");
-    return {
-      props: {
-        products: [],
-      },
-    };
+    console.warn("PRINTFUL_API_KEY not found, skipping Printful products");
+    return [];
   }
 
   try {
     const { result: productIds } = await printful.get("sync/products");
 
     const allProducts = await Promise.all(
-      productIds.map(
-        async ({ id }) => await printful.get(`sync/products/${id}`)
-      )
+      productIds.map(async ({ id }) => await printful.get(`sync/products/${id}`))
     );
 
-    const products: PrintfulProduct[] = allProducts.map(
-      ({ result: { sync_product, sync_variants } }) => {
-        console.log(
-          "Raw sync_variants for",
-          sync_product.name,
-          ":",
-          sync_variants
-        );
-
-        const formattedVariants = sync_variants.map(({ name, ...variant }) => {
-          const formattedName = formatVariantName(name);
-          console.log(
-            `Original variant name: "${name}" -> Formatted: "${formattedName}"`
-          );
-          return {
-            name: formattedName,
-            ...variant,
-          };
-        });
-
-        return {
-          ...sync_product,
-          variants: formattedVariants,
-        };
-      }
-    );
-
-    return {
-      props: {
-        products: shuffle(products),
-      },
-    };
+    return allProducts
+      .map(({ result: { sync_product, sync_variants } }): StoreProduct => ({
+        id: String(sync_product.id),
+        name: sync_product.name,
+        fulfillment: "printful",
+        variants: sync_variants
+          .filter((v) => !v.is_ignored)
+          .map((v) => ({
+            id: v.external_id,
+            name: formatVariantName(v.name),
+            price: Number(v.retail_price),
+            currency: v.currency || "USD",
+            image:
+              v.files?.find(({ type }) => type === "preview")?.preview_url ??
+              sync_product.thumbnail_url ??
+              null,
+            url: `/api/products/${v.external_id}`,
+            available: !UNAVAILABLE_STATUSES.includes(v.availability_status),
+          })),
+      }))
+      .filter((p) => p.variants.length > 0);
   } catch (error) {
+    // Return no Printful products instead of failing the build.
     console.error("Error fetching products from Printful:", error);
-
-    // Return empty products instead of crashing the build
-    return {
-      props: {
-        products: [],
-      },
-    };
+    return [];
   }
+};
+
+export const getStaticProps: GetStaticProps<MerchPageProps> = async () => {
+  const printfulProducts = await fetchPrintfulProducts();
+
+  return {
+    props: {
+      // Limited runs first, in the order listed in content/merch.json.
+      products: [...getSelfProducts(), ...shuffle(printfulProducts)],
+    },
+    // Re-fetch Printful at most every 10 minutes so product changes there
+    // show up without a redeploy.
+    revalidate: 600,
+  };
 };
 
 export default Merch;
